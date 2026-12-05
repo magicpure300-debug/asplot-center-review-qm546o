@@ -203,9 +203,10 @@ ficha 360, cotización automática, inventario, calidad del plano, reportes y
 copilot; mide cada paso y falla si no aparece el contenido esperado.
 
 **Resultado de referencia (PC local, SQLite, 23-nov-2026):** 14/14 pasos en
-verde. En el G60 los tiempos son mayores (el teléfono tarda más en renderizar
-y en extraer PDF); el ensayo sirve para detectar roturas, no para cronometrar
-la defensa.
+verde. **Ensayo real en el G60 (5-dic-2026, por el túnel):** 14/14 en verde,
+unos 10 s de navegación total; la cotización automática con un PDF A1 tarda
+~0,5 s. El ensayo sirve para detectar roturas, no para cronometrar la
+defensa.
 
 > Si el G60 no responde, revisar primero la alimentación (batería/cargador)
 > y que el teléfono esté en la misma red; después la URL del túnel en

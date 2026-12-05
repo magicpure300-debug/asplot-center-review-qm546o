@@ -20,6 +20,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from urllib.parse import urljoin
 
 import websocket
 
@@ -98,7 +99,8 @@ def esperar(condicion, segundos=15.0):
 
 
 def navegar(ruta):
-    cmd('Page.navigate', {'url': BASE + ruta})
+    destino = ruta if ruta.startswith('http') else BASE + ruta
+    cmd('Page.navigate', {'url': destino})
     esperar('document.readyState === "complete"', 30)
 
 
@@ -165,7 +167,7 @@ try:
         return detalle ? detalle.getAttribute('href') : null;
     })()""")
     if enlace:
-        medir('Ficha del cliente', enlace.replace(BASE, ''), 'Cliente')
+        medir('Ficha del cliente', urljoin(BASE + '/', enlace), 'Cliente')
     else:
         RESULTADOS.append(('Ficha del cliente', 0.0, False,
                            'no hay enlaces de detalle'))
