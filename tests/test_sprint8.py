@@ -12,6 +12,7 @@ import shutil
 import sys
 import tempfile
 import unicodedata
+from io import BytesIO
 
 ORIGEN = os.environ.get(
     'ASPLOT_ORIGEN', r'C:\Users\L\Desktop\Programa Asplot\Programa Asplot')
@@ -219,7 +220,18 @@ datos_solicitud = {
     'direccion': 'Maturin', 'tipo_servicio': 'plano',
     'nombre_proyecto': 'Proyecto telefono', 'descripcion': 'Prueba',
 }
-r = publico.post('/solicitud', data=datos_solicitud)
+PDF_MINIMO = (b'%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n'
+              b'trailer<</Root 1 0 R>>\n%%EOF')
+
+
+def con_plano(datos):
+    copia = dict(datos)
+    copia['archivo_solicitud'] = (BytesIO(PDF_MINIMO), 'plano.pdf')
+    return copia
+
+
+r = publico.post('/solicitud', data=con_plano(datos_solicitud),
+                 content_type='multipart/form-data')
 check('R9. solicitud con telefono invalido responde 400',
       r.status_code == 400, r.status_code)
 check('R10. solicitud invalida no crea proyecto',
@@ -229,7 +241,8 @@ check('R11. solicitud muestra el error junto al campo',
       '11 digitos' in visible(r.get_data(as_text=True)))
 
 datos_solicitud['telefono'] = '+58 424 1234567'
-r = publico.post('/solicitud', data=datos_solicitud)
+r = publico.post('/solicitud', data=con_plano(datos_solicitud),
+                 content_type='multipart/form-data')
 proyecto = Proyecto.query.filter_by(nombre_proyecto='Proyecto telefono').first()
 check('R12. solicitud valida se crea', proyecto is not None,
       r.status_code)

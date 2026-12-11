@@ -60,7 +60,7 @@
 
 <!-- Formulario de Cotización -->
 <div class="form-container">
-    <form action="{{ url_for('aprobar_proyecto', id=proyecto.id_proyecto) }}" method="POST" class="form">
+    <form action="{{ url_for('aprobar_proyecto', id=proyecto.id_proyecto) }}" method="POST" class="form" enctype="multipart/form-data">
         <h3><i class="fas fa-calculator"></i> Información de Cotización</h3>
 
         <!-- Presupuesto -->
@@ -72,6 +72,29 @@
             required>
             <small>Ingrese el precio final del servicio</small>
         </div>
+
+        <!-- Sprint 9: adjuntar el plano si el proyecto no lo trae -->
+        {% if not proyecto.archivo_solicitud and not proyecto.planos %}
+        <div class="form-group">
+            <label for="archivo_plano">Plano del proyecto</label>
+            <div class="alert alert-warning" style="margin-bottom: 0.6rem;">
+                <i class="fas fa-triangle-exclamation"></i>
+                Este proyecto no tiene ningún plano adjunto. Súbalo para poder
+                calcular la cotización automática.
+            </div>
+            <input type="file" id="archivo_plano" name="archivo_plano"
+                accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png">
+            <small>PDF, DWG, DXF, JPG o PNG. Máximo 10 MB.</small>
+        </div>
+        {% elif proyecto.archivo_solicitud %}
+        <div class="form-group">
+            <label>Plano adjunto</label>
+            <p class="calc-archivo">
+                <i class="fas fa-file-lines"></i>
+                {{ proyecto.archivo_solicitud }}
+            </p>
+        </div>
+        {% endif %}
 
         <!-- Sprint 5 (PB-10): cubicación y cotización automática -->
         <div class="form-group">

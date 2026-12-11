@@ -81,6 +81,10 @@
                 <i class="fas fa-download"></i>
                 Descargar
             </a>
+            <a href="{{ url_for('editar_plano', id=plano.id_plano) }}" class="btn btn-sm btn-secondary"
+                title="Editar">
+                <i class="fas fa-pen"></i>
+            </a>
             <a href="{{ url_for('eliminar_plano', id=plano.id_plano) }}" class="btn btn-sm btn-red"
                 onclick="return confirm('¿Estás seguro de que quieres eliminar este plano?')">
                 <i class="fas fa-trash"></i>

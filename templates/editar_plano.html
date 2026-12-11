@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block title %}Editar Plano - As Plot Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Editar Plano</h1>
+    <p>Corrige el nombre o el tipo del plano (el archivo no se modifica)</p>
+    <a href="{{ url_for('detalle_plano', id=plano.id_plano) }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i>
+        Volver
+    </a>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="form-card">
+        <div class="form-section">
+            <h3>Datos del plano</h3>
+
+            <div class="form-group">
+                <label for="nombre_plano">Nombre del plano *</label>
+                <input type="text" id="nombre_plano" name="nombre_plano"
+                    class="form-control" value="{{ plano.nombre_plano }}"
+                    maxlength="100" required>
+                <small>Use un nombre claro: tipo de plano, nivel o área.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="id_tipo_plano">Tipo de plano *</label>
+                <select id="id_tipo_plano" name="id_tipo_plano"
+                    class="form-control" required>
+                    {% for tipo in tipos_plano %}
+                    <option value="{{ tipo.id_tipo_plano }}"
+                        {% if plano.id_tipo_plano == tipo.id_tipo_plano %}selected{% endif %}>
+                        {{ tipo.nombre_tipo }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Archivo</label>
+                <input type="text" class="form-control"
+                    value="{{ plano.archivo }}" readonly>
+                <small>Para cambiar el archivo, suba una versión nueva.</small>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Guardar Cambios
+            </button>
+            <a href="{{ url_for('detalle_plano', id=plano.id_plano) }}"
+                class="btn btn-secondary">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

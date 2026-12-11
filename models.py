@@ -68,6 +68,7 @@ class Cliente(db.Model):
     email = db.Column(db.String(100), unique=True, nullable=False)
     telefono = db.Column(db.String(20), nullable=False)
     direccion = db.Column(db.Text, nullable=False)
+    activo = db.Column(db.Boolean, default=True, nullable=False)
     
     # Vinculación opcional con usuario (para clientes que tienen cuenta)
     id_usuario = db.Column(db.Integer, db.ForeignKey('usuarios.id_usuario'), nullable=True)
@@ -163,6 +164,7 @@ class Plano(db.Model):
     nombre_plano = db.Column(db.String(100), nullable=False)
     archivo = db.Column(db.String(255), nullable=False)
     fecha_subida = db.Column(db.DateTime, default=datetime.utcnow)
+    activo = db.Column(db.Boolean, default=True, nullable=False)
     
     # Índices (Sprint 2 - PB-05): JOINs de listados y búsqueda por fechas/tipo
     __table_args__ = (

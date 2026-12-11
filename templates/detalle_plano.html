@@ -160,6 +160,10 @@
         </div>
 
         <div class="detail-actions">
+            <a href="{{ url_for('editar_plano', id=plano.id_plano) }}" class="btn btn-secondary">
+                <i class="fas fa-pen"></i>
+                Editar Plano
+            </a>
             <a href="{{ url_for('ver_plano', id=plano.id_plano) }}" class="btn btn-green" target="_blank">
                 <i class="fas fa-eye"></i>
                 Ver Plano

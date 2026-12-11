@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block title %}Editar Material - As Plot Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Editar Material</h1>
+    <p>Actualiza los datos y precios de {{ material.nombre_material }}</p>
+    <a href="{{ url_for('materiales') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i>
+        Volver
+    </a>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="form-card">
+        <div class="form-section">
+            <h3>Información del Material</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nombre_material">Nombre del Material *</label>
+                    <input type="text" id="nombre_material" name="nombre_material"
+                        class="form-control" value="{{ material.nombre_material }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoría *</label>
+                    <select id="categoria" name="categoria" class="form-control" required>
+                        {% for valor, etiqueta in [('papel', 'Papel'), ('tinta', 'Tinta'),
+                                                   ('herramienta', 'Herramienta'), ('otro', 'Otro')] %}
+                        <option value="{{ valor }}" {% if material.categoria == valor %}selected{% endif %}>
+                            {{ etiqueta }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="subcategoria">Subcategoría</label>
+                    <input type="text" id="subcategoria" name="subcategoria" class="form-control"
+                        value="{{ material.subcategoria or '' }}"
+                        placeholder="Ej: A0, A1, negro, cyan">
+                </div>
+
+                <div class="form-group">
+                    <label for="unidad_medida">Unidad de Medida *</label>
+                    <select id="unidad_medida" name="unidad_medida" class="form-control" required>
+                        {% for valor, etiqueta in [('unidad', 'Unidad'), ('hoja', 'Hoja'),
+                                                   ('cartucho', 'Cartucho'), ('kit', 'Kit'),
+                                                   ('caja', 'Caja'), ('paquete', 'Paquete'),
+                                                   ('metro', 'Metro'), ('rollo', 'Rollo')] %}
+                        <option value="{{ valor }}" {% if material.unidad_medida == valor %}selected{% endif %}>
+                            {{ etiqueta }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" name="descripcion" class="form-control"
+                    rows="3">{{ material.descripcion or '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Precios y Stock</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="precio_unitario">Precio de Venta (USD) *</label>
+                    <input type="number" id="precio_unitario" name="precio_unitario"
+                        class="form-control" step="0.01" min="0"
+                        value="{{ '%.2f'|format(material.precio_unitario or 0) }}" required>
+                    <small>Solo números. Se usa para cotizar.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="precio_compra">Precio de Compra (USD)</label>
+                    <input type="number" id="precio_compra" name="precio_compra"
+                        class="form-control" step="0.01" min="0"
+                        value="{{ '%.2f'|format(material.precio_compra or 0) }}">
+                    <small>Solo números. Se usa para calcular el margen.</small>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="stock_minimo">Stock Mínimo *</label>
+                    <input type="number" id="stock_minimo" name="stock_minimo"
+                        class="form-control" min="0"
+                        value="{{ material.stock_minimo or 0 }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Stock actual</label>
+                    <input type="text" class="form-control"
+                        value="{{ stock_actual }} {{ material.unidad_medida }}"
+                        readonly>
+                    <small>Para cambiarlo use «Ajustar inventario».</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Guardar Cambios
+            </button>
+            <a href="{{ url_for('materiales') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

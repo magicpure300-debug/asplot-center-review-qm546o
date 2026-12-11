@@ -25,12 +25,20 @@
     <form method="POST" class="form">
         <div class="form-group">
             <label for="nombre">Nombre *</label>
-            <input type="text" id="nombre" name="nombre" value="{{ cliente.nombre }}" required>
+            <input type="text" id="nombre" name="nombre"
+                value="{{ cliente.nombre }}" required
+                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{2,50}"
+                title="Solo letras y espacios">
+            <small class="campo-ayuda">Solo letras y espacios.</small>
         </div>
 
         <div class="form-group">
             <label for="apellido">Apellido *</label>
-            <input type="text" id="apellido" name="apellido" value="{{ cliente.apellido }}" required>
+            <input type="text" id="apellido" name="apellido"
+                value="{{ cliente.apellido }}" required
+                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{2,50}"
+                title="Solo letras y espacios">
+            <small class="campo-ayuda">Solo letras y espacios.</small>
         </div>
 
         <div class="form-group">

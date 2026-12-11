@@ -217,12 +217,18 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="nombre">Nombre *</label>
-                    <input type="text" id="nombre" name="nombre" required placeholder="Tu nombre">
+                    <input type="text" id="nombre" name="nombre" required
+                    pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{2,50}"
+                    title="Solo letras y espacios" placeholder="Tu nombre">
+                <small class="campo-ayuda">Solo letras y espacios.</small>
                 </div>
 
                 <div class="form-group">
                     <label for="apellido">Apellido *</label>
-                    <input type="text" id="apellido" name="apellido" required placeholder="Tu apellido">
+                    <input type="text" id="apellido" name="apellido" required
+                    pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{2,50}"
+                    title="Solo letras y espacios" placeholder="Tu apellido">
+                <small class="campo-ayuda">Solo letras y espacios.</small>
                 </div>
             </div>
 

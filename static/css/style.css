@@ -1857,6 +1857,14 @@ textarea:focus-visible {
 
 .copilot-sugerencias .copilot-chip { margin-top: 0.35rem; }
 
+.copilot-sql-pie {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+}
+
+.copilot-sql-pie summary { font-size: 0.78rem; }
+
 @media (max-width: 560px) {
     .copilot-input { flex-direction: column; }
     .copilot-caja { padding: 1rem; }

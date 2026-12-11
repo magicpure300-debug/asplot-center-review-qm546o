@@ -16,6 +16,7 @@ import inventario_predictivo  # Sprint 6 - PB-11 (prediccion de reabastecimiento
 import calidad_planos  # Sprint 6 - PB-13 (calidad de planos)
 import copilot as copilot_modulo  # Sprint 7 - PB-12 (copilot NL -> SQL)
 import validacion_telefono as telefonos  # Sprint 8 - validacion de lineas
+import validacion_texto as textos  # Sprint 9 - nombres y apellidos
 import io
 import gzip
 import json
@@ -370,6 +371,13 @@ def create_app():
         if request.method == 'POST':
             nombre = request.form['nombre']
             apellido = request.form['apellido']
+            nombre_ok, nombre, nombre_error = textos.validar_nombre(
+                nombre, 'El nombre')
+            apellido_ok, apellido, apellido_error = textos.validar_nombre(
+                apellido, 'El apellido')
+            if not (nombre_ok and apellido_ok):
+                flash(nombre_error or apellido_error, 'error')
+                return redirect(url_for('registro'))
             email = request.form['email']
             telefono = request.form['telefono']
             telefono_ok, telefono, telefono_error = telefonos.validar_telefono(
@@ -508,7 +516,7 @@ def create_app():
         search = request.args.get('search', '').strip()
         page = request.args.get('page', 1, type=int)
 
-        consulta = Cliente.query
+        consulta = Cliente.query.filter(Cliente.activo == True)  # noqa: E712
         if search:
             patron = f'%{search}%'
             # Sprint 4 (PB-15): búsqueda ampliada a teléfono
@@ -537,14 +545,21 @@ def create_app():
     @login_required
     def crear_cliente():
         if request.method == 'POST':
+            nombre_ok, nombre, nombre_error = textos.validar_nombre(
+                request.form['nombre'], 'El nombre')
+            apellido_ok, apellido, apellido_error = textos.validar_nombre(
+                request.form['apellido'], 'El apellido')
+            if not (nombre_ok and apellido_ok):
+                flash(nombre_error or apellido_error, 'error')
+                return redirect(url_for('crear_cliente'))
             telefono_ok, telefono, telefono_error = telefonos.validar_telefono(
                 request.form['telefono'])
             if not telefono_ok:
                 flash('Teléfono inválido: %s' % telefono_error, 'error')
                 return redirect(url_for('crear_cliente'))
             cliente = Cliente(
-                nombre=request.form['nombre'],
-                apellido=request.form['apellido'],
+                nombre=nombre,
+                apellido=apellido,
                 email=request.form['email'],
                 telefono=telefono,
                 direccion=request.form['direccion']
@@ -562,13 +577,20 @@ def create_app():
         cliente = Cliente.query.get_or_404(id)
         
         if request.method == 'POST':
+            nombre_ok, nombre, nombre_error = textos.validar_nombre(
+                request.form['nombre'], 'El nombre')
+            apellido_ok, apellido, apellido_error = textos.validar_nombre(
+                request.form['apellido'], 'El apellido')
+            if not (nombre_ok and apellido_ok):
+                flash(nombre_error or apellido_error, 'error')
+                return redirect(url_for('editar_cliente', id=id))
             telefono_ok, telefono, telefono_error = telefonos.validar_telefono(
                 request.form['telefono'])
             if not telefono_ok:
                 flash('Teléfono inválido: %s' % telefono_error, 'error')
                 return redirect(url_for('editar_cliente', id=id))
-            cliente.nombre = request.form['nombre']
-            cliente.apellido = request.form['apellido']
+            cliente.nombre = nombre
+            cliente.apellido = apellido
             cliente.email = request.form['email']
             cliente.telefono = telefono
             cliente.direccion = request.form['direccion']
@@ -582,19 +604,11 @@ def create_app():
     @login_required
     def eliminar_cliente(id):
         cliente = Cliente.query.get_or_404(id)
-
-        # Sprint 4 (PB-15): integridad referencial — no borrar con historial
-        if cliente.proyectos or cliente.facturas:
-            flash(
-                'No se puede eliminar el cliente: tiene proyectos o facturas '
-                'asociadas. Elimine o reasigne ese historial primero.',
-                'error'
-            )
-            return redirect(url_for('detalle_cliente', id=cliente.id_cliente))
-
-        db.session.delete(cliente)
+        # Sprint 9: eliminacion logica (se conserva el historial)
+        cliente.activo = False
         db.session.commit()
-        flash('Cliente eliminado exitosamente', 'success')
+        flash('Cliente desactivado exitosamente. Su historial se conserva.',
+              'success')
         return redirect(url_for('clientes'))
 
     @app.route('/clientes/<int:id>')
@@ -676,6 +690,7 @@ def create_app():
         ).first()
 
         if cliente:
+            cliente.activo = True  # si estaba desactivado, se reactiva
             if not cliente.telefono and datos.get('telefono'):
                 cliente.telefono = datos['telefono']
             if not cliente.direccion and datos.get('direccion'):
@@ -715,6 +730,16 @@ def create_app():
         ):
             if not datos[campo]:
                 errores[campo] = f'{etiqueta} es obligatorio.'
+
+        for campo, etiqueta in (('nombre', 'El nombre'),
+                                ('apellido', 'El apellido')):
+            if campo not in errores:
+                ok, limpio, error = textos.validar_nombre(
+                    datos[campo], etiqueta)
+                if ok:
+                    datos[campo] = limpio
+                else:
+                    errores[campo] = error
 
         if datos['telefono'] and 'telefono' not in errores:
             telefono_ok, telefono, telefono_error = telefonos.validar_telefono(
@@ -757,7 +782,8 @@ def create_app():
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f"{timestamp}_{filename}"
 
-        upload_folder = os.path.join(app.config['UPLOAD_FOLDER'], 'solicitudes')
+        upload_folder = os.path.join(
+            app.root_path, app.config['UPLOAD_FOLDER'], 'solicitudes')
         os.makedirs(upload_folder, exist_ok=True)
         archivo.save(os.path.join(upload_folder, filename))
         return filename
@@ -792,6 +818,10 @@ def create_app():
             datos, errores = _validar_solicitud(request.form)
             archivo = request.files.get('archivo_solicitud')
             archivo_path = _guardar_adjunto_solicitud(archivo, errores)
+            if not archivo_path and 'archivo_solicitud' not in errores:
+                errores['archivo_solicitud'] = (
+                    'Adjunte el plano del proyecto (PDF, DWG, DXF, JPG o PNG, '
+                    'máximo 10 MB).')
 
             if errores:
                 return render_template(
@@ -1044,6 +1074,22 @@ def create_app():
             presupuesto = request.form.get('presupuesto')
             fecha_estimada = request.form.get('fecha_fin')
             notas = request.form.get('notas')
+
+            # Sprint 9: permitir adjuntar el plano desde la cotizacion cuando
+            # el proyecto llego sin archivo (solicitudes antiguas o sin plano).
+            archivo_plano = request.files.get('archivo_plano')
+            if archivo_plano and archivo_plano.filename:
+                if not allowed_file(archivo_plano.filename):
+                    flash('Formato no permitido. Use PDF, DWG, DXF, JPG o PNG.',
+                          'error')
+                    return redirect(url_for('aprobar_proyecto', id=id))
+                nombre_seguro = secure_filename(archivo_plano.filename)
+                marca = datetime.now().strftime('%Y%m%d_%H%M%S_')
+                destino = _carpeta_planos()
+                os.makedirs(destino, exist_ok=True)
+                archivo_plano.save(os.path.join(destino, marca + nombre_seguro))
+                proyecto.archivo_solicitud = marca + nombre_seguro
+                flash('Plano adjuntado al proyecto.', 'success')
         
             # Validaciones
             if not presupuesto:
@@ -1324,13 +1370,21 @@ def create_app():
         return redirect(url_for('proyectos'))
     
     # Gestión de Planos
+    def _ruta_archivo_plano(plano):
+        """Ruta absoluta del archivo del plano (None si no tiene archivo)."""
+        if not plano or not plano.archivo:
+            return None
+        return os.path.abspath(os.path.join(
+            app.root_path, app.config['UPLOAD_FOLDER'], plano.archivo))
+
     @app.route('/planos')
     @login_required
     def planos():
         search = request.args.get('search', '')
         tipo = request.args.get('tipo', '')
         
-        query = Plano.query.join(Proyecto).join(Cliente)
+        query = Plano.query.join(Proyecto).join(Cliente).filter(
+            Plano.activo == True)  # noqa: E712
         
         if search:
             query = query.filter(
@@ -1379,8 +1433,9 @@ def create_app():
                     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_')
                     filename = timestamp + filename
                     
-                    # Crear directorio si no existe (usar ruta absoluta)
-                    upload_path = os.path.abspath(app.config['UPLOAD_FOLDER'])
+                    # Crear directorio si no existe (siempre bajo la raiz de la app)
+                    upload_path = os.path.abspath(os.path.join(
+                        app.root_path, app.config['UPLOAD_FOLDER']))
                     os.makedirs(upload_path, exist_ok=True)
                     
                     # Guardar archivo
@@ -1434,48 +1489,66 @@ def create_app():
     @login_required
     def ver_plano(id):
         plano = Plano.query.get_or_404(id)
-        archivo_path = os.path.abspath(os.path.join(app.config['UPLOAD_FOLDER'], plano.archivo))
+        archivo_path = _ruta_archivo_plano(plano)
         
-        if os.path.exists(archivo_path):
+        if archivo_path and os.path.exists(archivo_path):
             return send_file(archivo_path, as_attachment=False)
         else:
-            flash('Archivo no encontrado', 'error')
+            flash('Archivo no encontrado: vuelva a subir el plano.', 'error')
             return redirect(url_for('planos'))
     
     @app.route('/planos/descargar/<int:id>')
     @login_required
     def descargar_plano(id):
         plano = Plano.query.get_or_404(id)
-        archivo_path = os.path.abspath(os.path.join(app.config['UPLOAD_FOLDER'], plano.archivo))
+        archivo_path = _ruta_archivo_plano(plano)
         
-        if os.path.exists(archivo_path):
-            return send_file(archivo_path, as_attachment=True, download_name=plano.nombre_plano)
+        if archivo_path and os.path.exists(archivo_path):
+            return send_file(archivo_path, as_attachment=True,
+                             download_name=plano.nombre_plano)
         else:
-            flash('Archivo no encontrado', 'error')
+            flash('Archivo no encontrado: vuelva a subir el plano.', 'error')
             return redirect(url_for('planos'))
     
+    @app.route('/planos/editar/<int:id>', methods=['GET', 'POST'])
+    @login_required
+    def editar_plano(id):
+        """Sprint 9: modificar los metadatos del plano (no el archivo)."""
+        plano = Plano.query.get_or_404(id)
+
+        if request.method == 'POST':
+            nombre = (request.form.get('nombre_plano') or '').strip()
+            if not nombre:
+                flash('El nombre del plano es obligatorio', 'error')
+                return redirect(url_for('editar_plano', id=id))
+            plano.nombre_plano = nombre
+            try:
+                plano.id_tipo_plano = int(request.form.get('id_tipo_plano'))
+            except (TypeError, ValueError):
+                pass
+            db.session.commit()
+            flash('Plano actualizado exitosamente', 'success')
+            return redirect(url_for('detalle_plano', id=id))
+
+        return render_template('editar_plano.html', plano=plano,
+                               tipos_plano=TipoPlano.query.all())
+
     @app.route('/planos/eliminar/<int:id>')
     @login_required
     def eliminar_plano(id):
         plano = Plano.query.get_or_404(id)
-        archivo_path = os.path.abspath(os.path.join(app.config['UPLOAD_FOLDER'], plano.archivo))
-        
-        # Eliminar archivo físico
-        if os.path.exists(archivo_path):
-            os.remove(archivo_path)
-        
-        # Eliminar registro de la base de datos
-        db.session.delete(plano)
+        # Sprint 9: eliminacion logica; el archivo queda en disco
+        plano.activo = False
         db.session.commit()
-        flash('Plano eliminado exitosamente', 'success')
+        flash('Plano desactivado exitosamente. El archivo se conserva.',
+              'success')
         return redirect(url_for('planos'))
     
     @app.route('/planos/detalle/<int:id>')
     @login_required
     def detalle_plano(id):
         plano = Plano.query.get_or_404(id)
-        ruta = os.path.abspath(os.path.join(
-            app.root_path, app.config['UPLOAD_FOLDER'], plano.archivo))
+        ruta = _ruta_archivo_plano(plano)
         try:
             calidad = calidad_planos.verificar_archivo(
                 ruta, app.config['CALIDAD_DPI_MINIMO'])
@@ -1513,7 +1586,8 @@ def create_app():
         fecha_desde = request.args.get('fecha_desde', '')
         fecha_hasta = request.args.get('fecha_hasta', '')
         
-        query = Plano.query.join(Proyecto).join(Cliente)
+        query = Plano.query.join(Proyecto).join(Cliente).filter(
+            Plano.activo == True)  # noqa: E712
         
         if nombre:
             query = query.filter(Plano.nombre_plano.contains(nombre))
@@ -1736,8 +1810,8 @@ def create_app():
                 categoria=request.form['categoria'],
                 subcategoria=request.form.get('subcategoria', ''),
 
-                precio_unitario=0.0,
-                precio_compra=0.0,
+                precio_unitario=float(request.form.get('precio_unitario') or 0),
+                precio_compra=float(request.form.get('precio_compra') or 0),
                 unidad_medida=request.form['unidad_medida'],
                 stock_minimo=int(request.form['stock_minimo'])
             )
@@ -1768,8 +1842,10 @@ def create_app():
             material.descripcion = request.form['descripcion']
             material.categoria = request.form['categoria']
             material.subcategoria = request.form.get('subcategoria', '')
-            material.precio_unitario = float(request.form['precio_unitario'])
-            material.precio_compra = float(request.form.get('precio_compra', 0))
+            material.precio_unitario = float(
+                request.form.get('precio_unitario') or 0)
+            material.precio_compra = float(
+                request.form.get('precio_compra') or 0)
             material.unidad_medida = request.form['unidad_medida']
             material.stock_minimo = int(request.form['stock_minimo'])
             db.session.commit()
@@ -1777,7 +1853,11 @@ def create_app():
             flash('Material actualizado exitosamente', 'success')
             return redirect(url_for('materiales'))
         
-        return render_template('editar_material.html', material=material)
+        inventario = Inventario.query.filter_by(
+            id_material=material.id_material).first()
+        stock_actual = inventario.cantidad if inventario else 0
+        return render_template('editar_material.html', material=material,
+                               stock_actual=stock_actual)
     
     @app.route('/inventario/materiales/eliminar/<int:id>')
     @login_required
@@ -1896,7 +1976,7 @@ def create_app():
             flash('Factura registrada exitosamente', 'success')
             return redirect(url_for('facturas'))
         
-        clientes = Cliente.query.all()
+        clientes = Cliente.query.filter(Cliente.activo == True).all()  # noqa: E712
         # Pasar proyectos aprobados para seleccionar
         proyectos = Proyecto.query.filter_by(estado='aprobado').all()
         # Sprint 4 (PB-15): permitir crear factura precargando el cliente
@@ -2073,6 +2153,39 @@ def create_app():
             plantillas=plantillas,
             ia_configurada=bool(app.config.get('COPILOT_API_KEY')))
     
+    class ReportePDF(FPDF):
+        """PDF de reportes con pie de pagina institucional."""
+
+        def footer(self):
+            self.set_y(-15)
+            self.set_font('Arial', 'I', 8)
+            self.set_text_color(100, 116, 139)
+            self.cell(0, 10, 'ASPLOT CENTER  ·  Página %d' % self.page_no(),
+                      0, 0, 'C')
+
+    def _membrete_reporte(pdf, titulo, periodo):
+        """Encabezado comun: nombre, lema, linea, titulo y fecha."""
+        pdf.set_font('Arial', 'B', 16)
+        pdf.set_text_color(29, 78, 216)
+        pdf.cell(0, 8, 'ASPLOT CENTER', 0, 1, 'C')
+        pdf.set_font('Arial', '', 9)
+        pdf.set_text_color(100, 116, 139)
+        pdf.cell(0, 5, 'Servicios de ingeniería y planos', 0, 1, 'C')
+        pdf.set_draw_color(29, 78, 216)
+        pdf.set_line_width(0.6)
+        y = pdf.get_y() + 1
+        pdf.line(10, y, pdf.w - 10, y)
+        pdf.ln(4)
+        pdf.set_font('Arial', 'B', 13)
+        pdf.set_text_color(15, 23, 42)
+        pdf.cell(0, 8, titulo, 0, 1, 'C')
+        pdf.set_font('Arial', '', 9)
+        pdf.set_text_color(100, 116, 139)
+        pdf.cell(0, 5, 'Generado el %s  ·  Periodo: %s' % (
+            datetime.now().strftime('%d/%m/%Y %H:%M'), periodo), 0, 1, 'C')
+        pdf.ln(5)
+        pdf.set_text_color(15, 23, 42)
+
     @app.route('/reportes/generar', methods=['POST'])
     @login_required
     def generar_reporte():
@@ -2080,13 +2193,11 @@ def create_app():
         periodo = request.form['periodo']
         
         # Crear PDF
-        pdf = FPDF()
+        pdf = ReportePDF()
         pdf.add_page()
-        pdf.set_font('Arial', 'B', 16)
         
         if tipo_reporte == 'clientes':
-            pdf.cell(0, 10, 'Reporte de Clientes', 0, 1, 'C')
-            pdf.ln(10)
+            _membrete_reporte(pdf, 'Reporte de Clientes', periodo)
             
             pdf.set_font('Arial', 'B', 12)
             pdf.cell(40, 10, 'Nombre', 1, 0, 'C')
@@ -2103,37 +2214,30 @@ def create_app():
                 pdf.cell(50, 10, cliente.direccion[:45], 1, 1)
         
         elif tipo_reporte == 'proyectos':
-            pdf.cell(0, 10, 'Reporte de Proyectos', 0, 1, 'C')
-            pdf.ln(10)
+            _membrete_reporte(pdf, 'Reporte de Proyectos', periodo)
             
-            pdf.set_font('Arial', 'B', 12)
-            pdf.cell(50, 10, 'Proyecto', 1, 0, 'C')
-            pdf.cell(40, 10, 'Cliente', 1, 0, 'C')
-            pdf.cell(30, 10, 'Estado', 1, 0, 'C')
-            pdf.cell(30, 10, 'Inicio', 1, 0, 'C')
-            pdf.cell(30, 10, 'Fin', 1, 1, 'C')
+            pdf.set_font('Arial', 'B', 10)
+            pdf.cell(50, 8, 'Proyecto', 1, 0, 'C')
+            pdf.cell(42, 8, 'Cliente', 1, 0, 'C')
+            pdf.cell(26, 8, 'Estado', 1, 0, 'C')
+            pdf.cell(26, 8, 'Inicio', 1, 0, 'C')
+            pdf.cell(26, 8, 'Fin', 1, 1, 'C')
             
-            pdf.set_font('Arial', '', 10)
+            pdf.set_font('Arial', '', 9)
             proyectos = Proyecto.query.join(Cliente).all()
             for proyecto in proyectos:
-                pdf.cell(50, 10, proyecto.nombre_proyecto[:25], 1, 0)
-            pdf.set_font('Arial', 'B', 12)
-            pdf.cell(60, 10, 'Material', 1, 0, 'C')
-            pdf.cell(40, 10, 'Categoría', 1, 0, 'C')
-            pdf.cell(30, 10, 'Cantidad', 1, 0, 'C')
-            pdf.cell(30, 10, 'Precio Unit.', 1, 1, 'C')
-            
-            pdf.set_font('Arial', '', 10)
-            inventarios = Inventario.query.join(Material).filter(Material.activo == True).all()
-            for inventario in inventarios:
-                pdf.cell(60, 10, inventario.material.nombre_material[:30], 1, 0)
-                pdf.cell(40, 10, inventario.material.categoria[:20], 1, 0)
-                pdf.cell(30, 10, str(inventario.cantidad), 1, 0, 'C')
-                pdf.cell(30, 10, f"${inventario.material.precio_unitario:.2f}", 1, 1, 'R')
+                pdf.cell(50, 7, proyecto.nombre_proyecto[:26], 1, 0)
+                pdf.cell(42, 7, proyecto.cliente.nombre_completo[:22], 1, 0)
+                pdf.cell(26, 7, proyecto.estado.title()[:12], 1, 0, 'C')
+                inicio = (proyecto.fecha_inicio.strftime('%d/%m/%Y')
+                          if proyecto.fecha_inicio else '-')
+                fin = (proyecto.fecha_fin.strftime('%d/%m/%Y')
+                       if proyecto.fecha_fin else '-')
+                pdf.cell(26, 7, inicio, 1, 0, 'C')
+                pdf.cell(26, 7, fin, 1, 1, 'C')
         
         elif tipo_reporte == 'planos':
-            pdf.cell(0, 10, 'Reporte de Planos', 0, 1, 'C')
-            pdf.ln(10)
+            _membrete_reporte(pdf, 'Reporte de Planos', periodo)
             
             pdf.set_font('Arial', 'B', 10)
             pdf.cell(50, 8, 'Nombre Plano', 1, 0, 'C')
@@ -2155,8 +2259,9 @@ def create_app():
             id_proyecto = request.form.get('id_proyecto')
             proyecto = Proyecto.query.get(id_proyecto)
             
-            pdf.cell(0, 10, f'Reporte de Planos - {proyecto.nombre_proyecto}', 0, 1, 'C')
-            pdf.ln(5)
+            _membrete_reporte(
+                pdf, 'Planos del proyecto: %s' % proyecto.nombre_proyecto,
+                periodo)
             
             pdf.set_font('Arial', 'B', 10)
             pdf.cell(40, 6, 'Cliente:', 0, 0)
@@ -2187,8 +2292,7 @@ def create_app():
             pdf.cell(0, 6, f'Total de planos: {len(planos)}', 0, 1)
         
         elif tipo_reporte == 'stock_bajo':
-            pdf.cell(0, 10, 'Reporte de Stock Bajo', 0, 1, 'C')
-            pdf.ln(10)
+            _membrete_reporte(pdf, 'Reporte de Stock Bajo', periodo)
             
             pdf.set_font('Arial', 'B', 10)
             pdf.cell(60, 8, 'Material', 1, 0, 'C')

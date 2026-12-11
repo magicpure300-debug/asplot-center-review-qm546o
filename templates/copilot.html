@@ -83,10 +83,6 @@
                 <p>{{ resultado.interpretacion }}</p>
             </div>
         </div>
-        <details class="copilot-sql">
-            <summary><i class="fas fa-code"></i> Ver SQL ejecutado</summary>
-            <pre>{{ resultado.sql }}</pre>
-        </details>
     </div>
 
     {% if resultado.filas %}
@@ -121,6 +117,11 @@
         <p>La consulta se ejecutó correctamente pero no devolvió datos.</p>
     </div>
     {% endif %}
+
+    <details class="copilot-sql copilot-sql-pie">
+        <summary><i class="fas fa-code"></i> Detalle técnico (consulta SQL)</summary>
+        <pre>{{ resultado.sql }}</pre>
+    </details>
 
     {% elif resultado.mensaje %}
     <div class="no-data copilot-sugerencias">

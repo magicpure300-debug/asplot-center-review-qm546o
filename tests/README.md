@@ -10,6 +10,7 @@ base real ni el `instance/` del proyecto.
 | `test_sprint6.py` | inventario predictivo y calidad de planos (PB-11, PB-13) | 31 |
 | `test_sprint7.py` | copilot NL→SQL (PB-12) | 63 |
 | `test_sprint8.py` | validación de teléfonos | 61 |
+| `test_sprint9.py` | correcciones de calidad (Sprint 9) | 46 |
 | `test_diseno_smoke.py` | sistema de diseño «blueprint» | smoke |
 | `test_telefono_js.js` | misma regla de teléfonos en el navegador (Node) | 6 casos |
 

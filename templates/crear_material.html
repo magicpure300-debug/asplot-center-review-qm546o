@@ -61,6 +61,25 @@
         </div>
 
         <div class="form-section">
+            <h3>Precios</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="precio_unitario">Precio de Venta (USD)</label>
+                    <input type="number" id="precio_unitario" name="precio_unitario"
+                        class="form-control" step="0.01" min="0" value="0">
+                    <small>Solo números. Se usa para cotizar.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="precio_compra">Precio de Compra (USD)</label>
+                    <input type="number" id="precio_compra" name="precio_compra"
+                        class="form-control" step="0.01" min="0" value="0">
+                    <small>Solo números. Se usa para calcular el margen.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
             <h3>Inventario Inicial</h3>
             <div class="form-row">
                 <div class="form-group">

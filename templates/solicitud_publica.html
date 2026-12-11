@@ -185,14 +185,20 @@
                     <div class="form-group">
                         <label for="nombre">Nombre *</label>
                         <input type="text" name="nombre" id="nombre" maxlength="50"
+                            pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{2,50}"
+                            title="Solo letras y espacios"
                             value="{{ datos.get('nombre', '') }}" required>
                         {% if errores.nombre %}<div class="campo-error">{{ errores.nombre }}</div>{% endif %}
+                        <small class="campo-ayuda">Solo letras y espacios.</small>
                     </div>
                     <div class="form-group">
                         <label for="apellido">Apellido *</label>
                         <input type="text" name="apellido" id="apellido" maxlength="50"
+                            pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{2,50}"
+                            title="Solo letras y espacios"
                             value="{{ datos.get('apellido', '') }}" required>
                         {% if errores.apellido %}<div class="campo-error">{{ errores.apellido }}</div>{% endif %}
+                        <small class="campo-ayuda">Solo letras y espacios.</small>
                     </div>
                 </div>
 
@@ -255,10 +261,10 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="archivo_solicitud">Archivo adjunto (opcional)</label>
+                    <label for="archivo_solicitud">Plano del proyecto *</label>
                     <input type="file" name="archivo_solicitud" id="archivo_solicitud"
-                        accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png">
-                    <small>Formatos: PDF, DWG, DXF, JPG o PNG. Máximo 10 MB.</small>
+                        accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png" required>
+                    <small class="campo-ayuda">Obligatorio. PDF, DWG, DXF, JPG o PNG; máximo 10 MB.</small>
                     {% if errores.archivo_solicitud %}<div class="campo-error">{{ errores.archivo_solicitud }}</div>{% endif %}
                 </div>
 
