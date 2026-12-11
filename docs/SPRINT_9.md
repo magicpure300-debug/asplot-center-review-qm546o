@@ -1,4 +1,4 @@
-# ASPLOT CENTER — Sprint 9: correcciones de calidad
+﻿# ASPLOT CENTER — Sprint 9: correcciones de calidad
 
 > **Origen:** observaciones del usuario sobre el funcionamiento real del
 > sistema (audio, dic-2026). Se corrigieron los fallos reportados y se
@@ -20,6 +20,7 @@
 | 8 | Planos: «no aparecen» al ver/descargar | Las rutas resolvían la carpeta respecto al directorio de trabajo. Ahora usan una **ruta absoluta bajo la raíz de la app** (ver, descargar, detalle, subir y adjuntos de solicitud). |
 | 9 | Eliminaciones físicas | Clientes y planos pasan a **eliminación lógica** (`activo = False`); materiales y usuarios ya lo eran. Se conserva el historial y los archivos. |
 | 10 | Planos sin «modificar» | Nueva pantalla **Editar plano** (nombre y tipo), con enlaces en el listado y en el detalle. |
+| 11 | Proyectos sin «eliminar» | Botón **Eliminar proyecto** (listado y detalle) que lo deja en estado **rechazado** conservando planos, facturas e historial, con confirmación. |
 
 ## Migración de base de datos
 
@@ -35,7 +36,7 @@ La eliminación lógica añade `activo` a `clientes` y `planos`:
 | Clientes | Sí | Sí | Sí | **Lógica** (nuevo) |
 | Materiales | Sí | Sí | **Sí** (arreglado) | Lógica |
 | Inventario | Se crea con el material | Sí | Ajustes de entrada/salida | No aplica |
-| Proyectos | Sí (solicitud) | Sí | Cotizar, estado, fechas | **Pendiente**: se usa el estado «rechazado» |
+| Proyectos | Sí (solicitud) | Sí | Cotizar, estado, fechas | **Lógica** (estado «rechazado», nuevo) |
 | Planos | Sí | Sí | **Sí** (nuevo) | **Lógica** (nuevo) |
 | Facturas | Sí | Sí | No se edita tras emitir | Lógica (cancelar) |
 | Usuarios | Sí | Sí | Sí | Lógica (desactivar) |
@@ -44,7 +45,7 @@ La eliminación lógica añade `activo` a `clientes` y `planos`:
 
 ## Pruebas
 
-`tests/test_sprint9.py`: **46 comprobaciones en verde**.
+`tests/test_sprint9.py`: **51 comprobaciones en verde**.
 
 - Materiales: crear con precios, editar (el formulario ya no está vacío),
   desactivar y ocultar del listado.
@@ -60,8 +61,8 @@ Regresión: suites de Sprints 5, 6, 7, 8 y smoke de diseño en verde.
 
 ## Limitaciones que quedan (declaradas)
 
-- **Proyectos** no tienen borrado: se rechazan cambiando el estado, para no
-  perder facturas ni planos asociados.
+- **Proyectos**: la eliminación es lógica (estado «rechazado»); no se borra
+  la fila para no perder facturas ni planos asociados.
 - **Facturas** no se editan después de emitidas (integridad contable); se
   cancelan.
 - **Inventario** no se crea ni se borra por separado: nace con el material y

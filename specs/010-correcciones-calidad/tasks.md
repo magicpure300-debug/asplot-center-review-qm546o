@@ -1,4 +1,4 @@
-# Tareas — Correcciones de calidad (Sprint 9)
+﻿# Tareas — Correcciones de calidad (Sprint 9)
 
 - [x] **T1. Materiales**
   - Crear `editar_material.html`, precios en crear/editar.
@@ -30,5 +30,5 @@
   - Hecho: desactivar conserva historial y archivos.
 
 - [x] **T8. Pruebas, documentación y despliegue**
-  - `tests/test_sprint9.py` (46), `docs/SPRINT_9.md`, specs 010,
+  - `tests/test_sprint9.py` (51), `docs/SPRINT_9.md`, specs 010,
     migración en el G60, suite y ensayo en el teléfono.

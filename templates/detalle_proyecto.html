@@ -184,6 +184,16 @@
                 </button>
             </form>
             {% endif %}
+
+            {% if proyecto.estado != 'rechazado' %}
+            <form action="{{ url_for('eliminar_proyecto', id=proyecto.id_proyecto) }}" method="POST"
+                onsubmit="return confirm('¿Eliminar este proyecto? Se conservará el historial y quedará como rechazado.')">
+                <button type="submit" class="action-btn action-reject">
+                    <i class="fas fa-trash"></i>
+                    <span>Eliminar Proyecto</span>
+                </button>
+            </form>
+            {% endif %}
         </div>
     </div>
     {% elif current_user.es_cliente and proyecto.estado == 'cotizado' %}

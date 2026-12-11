@@ -331,6 +331,39 @@ check('K2. tras consultar aparece el detalle tecnico',
 check('K3. la tabla de resultados sigue visible', 'copilot-tabla' in html)
 
 # ---------------------------------------------------------------------------
+# 9. Proyectos: eliminacion logica (estado rechazado)
+# ---------------------------------------------------------------------------
+with app.app_context():
+    cliente_proy = Cliente(nombre='Cliente', apellido='Proyecto',
+                           email='proyecto9@test.com', telefono='04141234567',
+                           direccion='Maturin')
+    db.session.add(cliente_proy)
+    db.session.flush()
+    proyecto_borrar = Proyecto(id_cliente=cliente_proy.id_cliente,
+                               nombre_proyecto='Proyecto a eliminar',
+                               descripcion='Prueba', tipo_servicio='plano',
+                               estado='solicitado')
+    db.session.add(proyecto_borrar)
+    db.session.commit()
+    id_borrar = proyecto_borrar.id_proyecto
+
+proyecto_borrar = Proyecto.query.get(id_borrar)
+r = admin_cli.post('/proyectos/%d/eliminar' % id_borrar,
+                   follow_redirects=True)
+db.session.refresh(proyecto_borrar)
+check('PR1. eliminar proyecto lo deja en rechazado',
+      proyecto_borrar.estado == 'rechazado', proyecto_borrar.estado)
+check('PR2. el proyecto sigue existiendo (no se borra la fila)',
+      Proyecto.query.get(id_borrar) is not None)
+check('PR3. la nota registra la eliminacion',
+      'Eliminado' in (proyecto_borrar.notas or ''))
+check('PR4. no aparece en la lista de solicitados',
+      'Proyecto a eliminar' not in admin_cli.get('/proyectos').get_data(
+          as_text=True))
+check('PR5. el detalle sigue accesible',
+      admin_cli.get('/proyectos/%d' % id_borrar).status_code == 200)
+
+# ---------------------------------------------------------------------------
 print()
 if FALLOS:
     print('RESULTADO: %d FALLOS' % len(FALLOS))

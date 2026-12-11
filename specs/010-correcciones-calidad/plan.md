@@ -1,4 +1,4 @@
-# Plan técnico — Correcciones de calidad (Sprint 9)
+﻿# Plan técnico — Correcciones de calidad (Sprint 9)
 
 ## Cambios por componente
 
@@ -39,5 +39,5 @@
 
 ## Verificación
 
-`tests/test_sprint9.py` (46 comprobaciones) + regresión de Sprints 5–8 y
+`tests/test_sprint9.py` (51 comprobaciones) + regresión de Sprints 5–8 y
 smoke de diseño.

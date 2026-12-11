@@ -1271,6 +1271,29 @@ def create_app():
         flash(f'Proyecto "{proyecto.nombre_proyecto}" rechazado', 'success')
         return redirect(url_for('proyectos'))
 
+    @app.route('/proyectos/<int:id>/eliminar', methods=['POST'])
+    @login_required
+    def eliminar_proyecto(id):
+        """Sprint 10: eliminacion logica de un proyecto (estado rechazado).
+
+        No se borra la fila: se conservan planos, facturas e historial.
+        """
+        if not (current_user.es_admin or current_user.es_trabajador):
+            flash('No tienes permiso para realizar esta acción', 'error')
+            return redirect(url_for('proyectos'))
+
+        proyecto = Proyecto.query.get_or_404(id)
+        if proyecto.estado == 'rechazado':
+            flash('El proyecto ya estaba eliminado.', 'info')
+            return redirect(url_for('proyectos'))
+
+        proyecto.estado = 'rechazado'
+        proyecto.notas = ((proyecto.notas or '') +
+                          ' Eliminado (lógico) desde el panel.').strip()
+        db.session.commit()
+        flash('Proyecto eliminado. Su historial se conserva.', 'success')
+        return redirect(url_for('proyectos'))
+
 
     # =============================================================================
     # MARCAR PROYECTO COMO APROBADO (Cliente acepta cotización)
