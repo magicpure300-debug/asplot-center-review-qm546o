@@ -39,6 +39,7 @@ Historial completo: [commits de `develop`](https://github.com/magicpure300-debug
 - [`docs/GUION_DEFENSA.md`](../docs/GUION_DEFENSA.md) - recorrido de demo, qué mostrar en cada historia y respuestas a preguntas probables.
 - [`docs/CAPTURAS.md`](../docs/CAPTURAS.md) - capturas reales de la demo por historia (respaldo para la defensa).
 - [`docs/ENTREGA.md`](../docs/ENTREGA.md) - documento de cierre: qué se entrega, dónde está y cómo revisarlo.
+- [`docs/CALIDAD_ISO.md`](../docs/CALIDAD_ISO.md) - alineación con ISO/IEC 25010, ISO 9001 e ISO/IEC 29110 y su evidencia.
 - [`docs/DISENO.md`](../docs/DISENO.md) - sistema de diseño «blueprint», componentes y navegación.
 - [`specs/004-solicitudes-clientes/`](../specs/004-solicitudes-clientes/) — especificación, plan técnico y tareas del Sprint 4 (SDD).
 - [`specs/005-cotizacion-automatica/`](../specs/005-cotizacion-automatica/) — especificación, plan técnico y tareas del Sprint 5 (SDD).
