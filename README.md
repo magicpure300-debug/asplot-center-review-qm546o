@@ -309,6 +309,21 @@ Para soporte técnico o consultas sobre el sistema, contactar al equipo de desar
 
 ---
 
+## Documentación del proyecto
+
+- [Guía de revisión](docs/GUIA_REVISION.md) — sprint, commit y evidencia de cada historia.
+- [Entrega](docs/ENTREGA.md) — qué se entrega, dónde está y cómo revisarlo.
+- [Guion de defensa](docs/GUION_DEFENSA.md) — recorrido de demo y preguntas probables.
+- [Calidad ISO](docs/CALIDAD_ISO.md) — alineación con ISO/IEC 25010, ISO 9001 e ISO/IEC 29110.
+- [Anexo IA](docs/ANEXO_IA.md) — evidencias del ERS y estado de los cuatro agentes de IA.
+- [Capturas de la demo](docs/CAPTURAS.md) — imágenes reales por historia.
+
+**Fase 2 (IA) y correcciones:** cotización automática (Sprint 5), inventario
+predictivo y calidad de planos (Sprint 6), copilot NL→SQL (Sprint 7),
+validación de teléfonos (Sprint 8) y correcciones de calidad con eliminación
+lógica (Sprint 9). El detalle técnico está en `docs/SPRINT_5.md` a
+`docs/SPRINT_9.md`.
+
 **Versión**: 1.0.0  
 **Última actualización**: Octubre 2026  
 **Desarrollado con**: Python Flask + SQLAlchemy + HTML5/CSS3/JavaScript
